@@ -1,0 +1,1113 @@
+/* Reynard userChrome.css
+   Compact layout for Firefox / LibreWolf 161+, for vertical tabs.
+   Rename this file to "userChrome.css" to use it. Optimised for vertical tabs, not tested with horizontal tabs; use other CSS for that.
+*/
+
+/* ── 1. Configuration ──────────────────────────────────────── */
+
+@namespace html url("http://www.w3.org/1999/xhtml");
+
+:root {
+    /* Layout */
+    --reynard-tab-height: 24px;          /* visible tab pill */
+    --reynard-tab-gap: 1px;              /* space above/below each pill */
+    --reynard-tab-strip: 26px;           /* horizontal strip = pill + 2 gaps */
+    --reynard-tab-max-width: 200px;
+    --reynard-nav-height: 30px;
+    --reynard-field-height: 22px;
+    --reynard-font-size: 13px;
+    --reynard-radius: 4px;
+
+    /* Icons and buttons */
+    --reynard-tab-icon-size: 13px;
+    --reynard-nav-icon-size: 14px;
+    --reynard-button-size: 22px;
+    --reynard-rail-width: 34px;          /* collapsed vertical sidebar: total width */
+    --reynard-rail-item: 26px;           /* collapsed vertical rail: width of every item */
+
+    /* Left-anchored pill and icon offsets (same in collapsed and expanded) */
+    --reynard-pill-offset: calc((var(--reynard-rail-width) - var(--reynard-rail-item)) / 2);
+    --reynard-icon-nudge: 0.5px;         /* positive = favicon moves left */
+    --reynard-icon-inset: calc((var(--reynard-rail-item) - var(--reynard-tab-icon-size)) / 2 - var(--reynard-icon-nudge));
+    --reynard-group-pill-gap: 4px;       /* expanded: space between the group line and its tab pills */
+    --reynard-group-line-x: 4px;         /* group line: distance from the rail's left edge (both states) */
+    --reynard-group-line-width: 2px;
+    --reynard-group-line-top: 14px;      /* line reaches this far up, beside the label blob */
+    --reynard-group-line-foot: 8px;      /* kept for compatibility */
+    --reynard-sidebar-shift: 6px;        /* centres the sidebar's own buttons; 0px disables */
+    --reynard-rail-gutter: 2.5px;        /* collapsed: tab list is this much narrower than the rail */
+
+    --reynard-engine-icon-size: 14px;
+    --reynard-engine-button-size: 24px;
+
+    /* Firefox sizing variables */
+    --toolbarbutton-border-radius: var(--reynard-radius) !important;
+    --toolbarbutton-inner-padding: 3px !important;
+    --tab-label-mask-size: 1em !important;
+    --tab-min-height: var(--reynard-tab-height) !important;
+    --tab-block-margin: var(--reynard-tab-gap) !important;
+    --tab-margin-block: var(--reynard-tab-gap) !important;
+
+    --urlbar-height: var(--reynard-field-height) !important;
+    --urlbar-min-height: var(--reynard-field-height) !important;
+    --urlbar-container-padding: 0px !important;
+    --urlbar-container-padding-block: 0px !important;
+}
+
+
+/* ── 2. Hidden elements ────────────────────────────────────── */
+
+.urlbarView-body-outer,
+.urlbarView-favicon,
+#tracking-protection-icon-container,
+#urlbar-engine-one-off-item-engine--1,
+.menuitem-iconic.searchmode-switcher-addEngine,
+#searchbar-engine-one-off-item-engine--1,
+.searchbar-search-icon-overlay,
+#tabbrowser-tabs .tab-context-line,
+.urlbar-go-button,
+.search-setting-button,
+.tab-icon-overlay[pinned],
+#identity-box.localResource,
+#pageAction-urlbar-_testpilot-containers,
+#trust-icon-container,
+#picture-in-picture-button,
+#picture-in-picture-button-icon.urlbar-icon,
+#vertical-tabs-newtab-button.toolbarbutton-1,
+toolbarbutton#vertical-tabs-newtab-button {
+    display: none !important
+}
+
+#vertical-tabs-newtab-button.toolbarbutton-1,
+toolbarbutton#vertical-tabs-newtab-button,
+#main-button {
+    visibility: collapse;
+}
+
+/* Keep the identity box in the DOM for popup compatibility. */
+#identity-box {
+    min-width: 0 !important;
+    max-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
+
+
+/* ── 3. Tabs: shared (both layouts) ────────────────────────── */
+
+/* Icons */
+.tab-icon-image {
+    border-radius: 3px !important;
+    opacity: 1 !important;
+}
+
+.tabbrowser-tab .tab-icon-stack {
+    overflow: visible !important;
+    width: var(--reynard-tab-icon-size) !important;
+    height: var(--reynard-tab-icon-size) !important;
+    min-width: var(--reynard-tab-icon-size) !important;
+    margin-inline-end: 6px !important;
+    align-self: center !important;
+}
+
+.tabbrowser-tab :is(.tab-icon-image, .tab-icon-pending, .tab-throbber) {
+    width: var(--reynard-tab-icon-size) !important;
+    height: var(--reynard-tab-icon-size) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    align-self: center !important;
+}
+
+.tabbrowser-tab .tab-icon-stack,
+.tabbrowser-tab .tab-label-container {
+    position: relative !important;
+}
+
+/* Container-coloured text replaces the indicator line. */
+.tabbrowser-tab[class*="identity-color-"] .tab-label {
+    color: var(--identity-icon-color) !important;
+}
+
+.tabbrowser-tab:not([selected])[class*="identity-color-"] .tab-label {
+    filter: brightness(0.60);
+}
+
+/* Tab pill and content */
+.tabbrowser-tab {
+    font-size: var(--reynard-font-size) !important;
+}
+
+/* Prevent dragged tabs from collapsing into narrow slivers. */
+.tabbrowser-tab:is([dragging], [dragged], [moving]) {
+    min-width: var(--reynard-rail-item) !important;
+}
+
+.tabbrowser-tab .tab-background {
+    min-height: 0 !important;
+    height: var(--reynard-tab-height) !important;
+    max-height: var(--reynard-tab-height) !important;
+    margin-block: var(--reynard-tab-gap) !important;
+    border-radius: var(--reynard-radius) !important;
+    box-shadow: none !important;
+}
+
+.tabbrowser-tab .tab-content {
+    min-height: 0 !important;
+    padding-block: 0 !important;
+    padding-inline: 6px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+}
+
+/* Close buttons: visible on hover only (pinned tabs have none). */
+.tabbrowser-tab:not([pinned]) .tab-close-button {
+    opacity: 0;
+    visibility: collapse !important;
+}
+
+.tabbrowser-tab:not([pinned]):hover .tab-close-button {
+    opacity: 1;
+    visibility: visible !important;
+}
+
+/* 18px rounded square containing a 10px glyph. */
+.tabbrowser-tab .tab-close-button {
+    box-sizing: border-box !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    padding: 4px !important;
+    border-radius: var(--reynard-radius) !important;
+    align-self: center !important;
+}
+
+.tab-close-button,
+.close-icon {
+    align-self: center !important;
+    transition: opacity 150ms ease, fill 150ms ease !important;
+}
+
+.tab-close-button:hover,
+.close-icon:hover {
+    fill: #ff5555 !important;
+}
+
+/* Tab radius is set on tabs only, so tab groups keep Firefox's own shape. */
+.tabbrowser-tab {
+    --tab-border-radius: var(--reynard-radius) !important;
+}
+
+
+/* ── 4. Tabs: horizontal only ──────────────────────────────── */
+
+#TabsToolbar:has(#tabbrowser-tabs[orient="horizontal"]) {
+    min-height: var(--reynard-tab-strip) !important;
+    height: var(--reynard-tab-strip) !important;
+    max-height: var(--reynard-tab-strip) !important;
+    margin: 0 !important;
+    padding-block: 0 !important;
+    border: 0 !important;
+}
+
+#TabsToolbar:has(#tabbrowser-tabs[orient="horizontal"]) :is(
+    .toolbar-items,
+    .customization-target,
+    #tabbrowser-tabs,
+    #tabbrowser-arrowscrollbox,
+    .tabbrowser-tab,
+    .tab-stack,
+    .tab-content,
+    #alltabs-button,
+    #tabs-newtab-button,
+    #new-tab-button,
+    .titlebar-spacer
+) {
+    min-height: 0 !important;
+    height: var(--reynard-tab-strip) !important;
+    max-height: var(--reynard-tab-strip) !important;
+    padding-block: 0 !important;
+}
+
+#TabsToolbar:has(#tabbrowser-tabs[orient="horizontal"]) :is(
+    .tabbrowser-tab,
+    #alltabs-button,
+    #tabs-newtab-button,
+    #new-tab-button,
+    .titlebar-spacer
+) {
+    margin-block: 0 !important;
+}
+
+#TabsToolbar .tabbrowser-tab {
+    padding-inline: 0.5px !important;
+}
+
+#TabsToolbar .tabbrowser-tab[pinned] .tab-icon-stack {
+    margin-inline-end: 0 !important;
+}
+
+#tabbrowser-tabs[orient="horizontal"] {
+    --tab-max-width: var(--reynard-tab-max-width) !important;
+}
+
+#TabsToolbar .titlebar-spacer {
+    width: 6px !important;
+}
+
+/* Tab groups (horizontal only): fit the compact strip. */
+#tabbrowser-tabs[orient="horizontal"] .tab-group-label-container {
+    min-height: 0 !important;
+    margin-block: 0 !important;
+    margin-inline: 1.5px !important;
+    padding-block: 0 !important;
+    padding-inline: 0 !important;
+}
+
+#tabbrowser-tabs[orient="horizontal"] .tab-group-label {
+    font-size: var(--reynard-font-size) !important;
+    line-height: 20px !important;
+    padding-block: 0 !important;
+}
+
+/* Prevent collapsed groups from leaving coloured slivers. */
+#tabbrowser-tabs[orient="horizontal"]
+    tab-group[collapsed] > .tabbrowser-tab:not([visuallyselected], [multiselected]) {
+    min-width: 0 !important;
+    max-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+
+/* ── 5. Tabs: vertical only ────────────────────────────────── */
+
+/* Let the list size itself; never clamp its height. */
+#tabbrowser-tabs[orient="vertical"],
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox {
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+/* Each row is pill + gap above and below. */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
+    min-height: calc(var(--reynard-tab-height) + 2 * var(--reynard-tab-gap)) !important;
+    height: calc(var(--reynard-tab-height) + 2 * var(--reynard-tab-gap)) !important;
+    max-height: none !important;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] :is(.tab-stack, .tab-content) {
+    min-height: 0 !important;
+    height: 100% !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] :not(tab-group) > .tabbrowser-tab .tab-background {
+    margin-inline: 0 !important;
+}
+
+/* Keep dragged vertical tabs from collapsing horizontally. */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([dragging], [dragged], [moving]) {
+    width: auto !important;
+    min-width: var(--reynard-rail-item) !important;
+}
+
+
+/* Tab groups (vertical). */
+
+#tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab {
+    position: relative !important;
+    overflow: visible !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift)) !important;
+    padding-inline-end: var(--reynard-pill-offset) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) tab-group > .tabbrowser-tab {
+    padding-inline-end: calc(var(--reynard-pill-offset) - var(--reynard-rail-gutter)) !important;
+}
+
+/* Pill: full rounded shape; expanded, it starts clear of the line. */
+#tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab .tab-background {
+    margin-inline: 0 !important;
+    border-radius: var(--reynard-radius) !important;
+    clip-path: none !important;
+    mask: none !important;
+    overflow: visible !important;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] tab-group > .tabbrowser-tab .tab-background {
+    margin-inline-start: var(--reynard-group-pill-gap) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab .tab-content {
+    justify-content: flex-start !important;
+    padding-inline-start: var(--reynard-icon-inset) !important;
+    padding-inline-end: 6px !important;
+}
+
+/* Completely suppress Firefox's native group line in BOTH expanded and collapsed states. */
+#tabbrowser-tabs[orient="vertical"] tab-group {
+    --tab-group-line-thickness: 0px !important;
+    border-inline-start: 0 !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] :is(
+    tab-group::before,
+    tab-group::after,
+    tab-group > .tab-group-line,
+    tab-group > .tabbrowser-tab::before,
+    tab-group > .tabbrowser-tab > .tab-stack::before,
+    tab-group > .tabbrowser-tab > .tab-stack::after,
+    .tab-group-label-container::before,
+    .tab-group-label-container::after
+) {
+    display: none !important;
+    content: none !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+/* Single unbroken vertical group line. */
+#tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    box-sizing: border-box !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: auto !important;
+    left: calc(var(--reynard-sidebar-shift) + var(--reynard-group-line-x)) !important;
+    width: var(--reynard-group-line-width) !important;
+    background: var(--tab-group-color, currentColor) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+}
+
+/* Connect straight up beside the group label row. */
+#tabbrowser-tabs[orient="vertical"] tab-group > .tab-group-label-container + .tabbrowser-tab::after {
+    top: calc(-1 * var(--reynard-group-line-top)) !important;
+}
+
+/* Pinned tabs in vertical mode: pinned at top, left-aligned, with labels when expanded. */
+#vertical-pinned-tabs-container {
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[pinned] {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift)) !important;
+    padding-inline-end: var(--reynard-pill-offset) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab[pinned] {
+    padding-inline-end: calc(var(--reynard-pill-offset) - var(--reynard-rail-gutter)) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab[pinned] .tab-label-container {
+    display: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab[pinned] .tab-label-container {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[pinned] .tab-content {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    padding-inline-start: var(--reynard-icon-inset) !important;
+    padding-inline-end: 6px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[pinned] .tab-icon-stack {
+    margin-inline-end: 6px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab[pinned] .tab-icon-stack {
+    margin-inline-end: 0 !important;
+}
+
+
+/* Zero wrapper side spacing in vertical tabs only so horizontal tabs are untouched. */
+#tabbrowser-tabs[orient="vertical"],
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox,
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox::part(scrollbox),
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox-periphery,
+#tabbrowser-tabs[orient="vertical"] #vertical-pinned-tabs-container {
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] #tabbrowser-arrowscrollbox-periphery {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+/* New Tab buttons: left-aligned and full row/rail width. */
+#tabbrowser-tabs[orient="vertical"] :is(#tabs-newtab-button, #vertical-tabs-newtab-button),
+:is(#sidebar-main, html|sidebar-main) #vertical-tabs-newtab-button {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    min-height: var(--reynard-tab-height) !important;
+    height: var(--reynard-tab-height) !important;
+    margin-block: var(--reynard-tab-gap) !important;
+    padding-block: 0 !important;
+    border-radius: var(--reynard-radius) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift)) !important;
+    margin-inline-end: var(--reynard-pill-offset) !important;
+    padding-inline: var(--reynard-icon-inset) 6px !important;
+    gap: 0 !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
+    margin-inline-end: calc(var(--reynard-pill-offset) - var(--reynard-rail-gutter)) !important;
+}
+
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button),
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button) * {
+    font-size: var(--reynard-font-size) !important;
+}
+
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button) .toolbarbutton-icon {
+    width: var(--reynard-tab-icon-size) !important;
+    height: var(--reynard-tab-icon-size) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    margin-inline-end: 6px !important;
+}
+
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button) .toolbarbutton-text {
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+}
+
+:is(#tabs-newtab-button, #vertical-tabs-newtab-button) .toolbarbutton-text,
+.tabbrowser-tab .tab-label {
+    font-family: inherit !important;
+    font-size: var(--reynard-font-size) !important;
+    font-weight: 400 !important;
+    letter-spacing: normal !important;
+    line-height: normal !important;
+    text-align: left !important;
+}
+
+/* Unpinned tab rows: one left-aligned geometry for collapsed AND expanded. */
+#tabbrowser-tabs[orient="vertical"] :not(tab-group) > .tabbrowser-tab:not([pinned]) {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift)) !important;
+    padding-inline-end: var(--reynard-pill-offset) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) :not(tab-group) > .tabbrowser-tab:not([pinned]) {
+    padding-inline-end: calc(var(--reynard-pill-offset) - var(--reynard-rail-gutter)) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] :not(tab-group) > .tabbrowser-tab:not([pinned]) .tab-content {
+    padding-inline-start: var(--reynard-icon-inset) !important;
+    padding-inline-end: 6px !important;
+    justify-content: flex-start !important;
+}
+
+/* Collapsed: no icon-to-label gap needed. */
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-icon-stack {
+    margin-inline-end: 0 !important;
+}
+
+
+/* Collapsed sidebar: narrow the whole rail (tabs, Settings, Add-ons). */
+:is(#sidebar-main, html|sidebar-main):has(
+    #tabbrowser-tabs[orient="vertical"]:not([expanded])
+) {
+    --space-xsmall: 2px;
+    --space-small: 2px;
+    --space-medium: 4px;
+    --space-large: 4px;
+    width: var(--reynard-rail-width) !important;
+    min-width: 0 !important;
+    max-width: var(--reynard-rail-width) !important;
+    overflow: hidden !important;
+}
+
+
+/* Shift the sidebar host left so its Settings / Add-ons / expand buttons
+   align cleanly on the rail. Set --reynard-sidebar-shift to 0px to disable. */
+html|sidebar-main {
+    position: relative !important;
+    inset-inline-start: calc(-1 * var(--reynard-sidebar-shift)) !important;
+    width: calc(100% + var(--reynard-sidebar-shift)) !important;
+}
+
+
+/* ── 6. Navigation toolbar ─────────────────────────────────── */
+
+#nav-bar {
+    min-height: var(--reynard-nav-height) !important;
+    height: var(--reynard-nav-height) !important;
+    max-height: var(--reynard-nav-height) !important;
+    padding-block: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+#nav-bar-customization-target {
+    min-height: 0 !important;
+    align-items: center !important;
+}
+
+#nav-bar .toolbarbutton-1 {
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+}
+
+/* Standard buttons: 22px box, 4px padding, 14px graphic. */
+:is(#nav-bar, #TabsToolbar) .toolbarbutton-1 > :is(
+    .toolbarbutton-icon,
+    .toolbarbutton-badge-stack
+) {
+    box-sizing: border-box !important;
+    width: var(--reynard-button-size) !important;
+    height: var(--reynard-button-size) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 4px !important;
+    border-radius: var(--reynard-radius) !important;
+    align-self: center !important;
+}
+
+/* Independently adjustable navigation-icon sizing. */
+#nav-bar :is(
+    #back-button,
+    #forward-button,
+    #reload-button,
+    #stop-button
+) > .toolbarbutton-icon {
+    width: calc(var(--reynard-nav-icon-size) + 8px) !important;
+    height: calc(var(--reynard-nav-icon-size) + 8px) !important;
+    margin-block: 0 !important;
+}
+
+/* Extension graphics are sized separately from their badges. */
+:is(#nav-bar, #TabsToolbar) .toolbarbutton-badge-stack > .toolbarbutton-icon {
+    width: 14px !important;
+    height: 14px !important;
+    padding: 0 !important;
+}
+
+
+/* ── 7. Address bar ────────────────────────────────────────── */
+
+#urlbar-container {
+    --urlbar-container-padding-block: 0px !important;
+
+    min-height: 0 !important;
+    height: var(--reynard-field-height) !important;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+}
+
+#urlbar {
+    --urlbar-height: var(--reynard-field-height) !important;
+
+    --urlbar-border-radius: var(--reynard-radius) !important;
+    --urlbarview-border-radius: var(--reynard-radius) !important;
+    --urlbar-background-border-radius: var(--reynard-radius) !important;
+    --urlbar-background-border-top-radius-open: var(--reynard-radius) !important;
+
+    /* No expansion or text movement on focus/open. */
+    --urlbar-background-overhang-open: 0px !important;
+    --urlbar-input-growth-open-inline: 0px !important;
+    --urlbar-input-growth-open-block: 0px !important;
+    --urlbar-component-gap: 0px !important;
+    --urlbar-input-gap: 0px !important;
+    --urlbar-input-container-padding: 0px !important;
+    --urlbar-basic-component-size: 20px !important;
+    --urlbar-icon-padding: 3px !important;
+
+    /* Prevent native borders from stacking with our focus ring. */
+    --urlbar-background-border: 0 !important;
+    --urlbar-background-border-focused: 0 !important;
+    --urlbar-background-border-open: 0 !important;
+    --urlbar-background-outline-focused: none !important;
+    --urlbar-background-box-shadow-open: none !important;
+    --urlbar-input-container-outline-open: none !important;
+    --urlbar-input-container-outline-open-focused: none !important;
+
+    min-height: var(--reynard-field-height) !important;
+    height: var(--reynard-field-height) !important;
+    padding: 0 !important;
+    font-size: var(--reynard-font-size) !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+#urlbar :is(#urlbar-background, .urlbar-background) {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Keep the theme's background surfaces, without animation. */
+#urlbar :is(#urlbar-background, .urlbar-background, .urlbarView-background) {
+    animation: none !important;
+    transition: none !important;
+}
+
+#urlbar .urlbar-input-container {
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    height: var(--reynard-field-height) !important;
+    max-height: var(--reynard-field-height) !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    padding-inline-start: 4px !important;
+    gap: 0 !important;
+}
+
+/* Idle: no ring. Active selectors keep the decoration reset. */
+#urlbar .urlbar-input-container,
+#urlbar:is([focused], [open], :focus-within) .urlbar-input-container {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: var(--reynard-radius) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Focused and open: one faint ring. */
+#urlbar:is([focused], [open], :focus-within) .urlbar-input-container {
+    box-shadow: inset 0 0 0 1.5px color-mix(
+        in srgb, currentColor 10%, transparent
+    ) !important;
+}
+
+#urlbar .urlbar-input-box {
+    min-height: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+}
+
+#urlbar :is(#urlbar-input, .urlbar-input) {
+    min-height: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: var(--reynard-field-height) !important;
+    font-size: var(--reynard-font-size) !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+}
+
+#urlbar:is([focused], [open], :focus-within) #urlbar-input {
+    font-weight: 400 !important;
+}
+
+#urlbar #urlbar-input::placeholder {
+    font-weight: 400 !important;
+    opacity: 0.65 !important;
+}
+
+/* Address-bar actions and container indicator. */
+#urlbar :is(.urlbar-icon, #userContext-indicator) {
+    box-sizing: content-box !important;
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    align-self: center !important;
+}
+
+#urlbar .urlbar-icon {
+    padding: 3px !important;
+}
+
+#urlbar #userContext-indicator {
+    padding: 0 !important;
+}
+
+
+/* ── 8. Search dropdown and one-offs ───────────────────────── */
+
+#urlbar .urlbarView {
+    --urlbarView-margin-inline: 0px !important;
+    --urlbarView-margin-block: 0px !important;
+    --urlbarView-joint-background-outset-inline: 0px !important;
+    --urlbarView-joint-background-outset-block: 0px !important;
+
+    box-sizing: border-box !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    font-size: var(--reynard-font-size) !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+#urlbar .urlbarView:popover-open {
+    inset-inline: 0 !important;
+    justify-self: stretch !important;
+}
+
+/* Keep .urlbarView-background: it provides the theme surface. */
+#urlbar .search-one-offs {
+    box-sizing: border-box !important;
+    min-height: 24px !important;
+    margin: 1px 0 0 !important;
+    padding: 1px 0 3px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+#urlbar .search-panel-header {
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+    font-size: var(--reynard-font-size) !important;
+}
+
+#urlbar .search-one-offs .search-panel-header {
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    opacity: 0.75 !important;
+}
+
+/* Engine buttons outside .search-one-offs keep near-default sizing. */
+#urlbar .searchbar-engine-one-off-item {
+    min-width: 28px !important;
+    min-height: 24px !important;
+    height: 24px !important;
+    margin-block: 0 !important;
+    padding: 4px !important;
+    border-radius: var(--reynard-radius) !important;
+}
+
+/* One-off buttons: square highlights, centred icons. The whole button is
+   moved down, not the icon inside it. */
+#urlbar .search-one-offs .searchbar-engine-one-off-item {
+    box-sizing: border-box !important;
+    flex: 0 0 auto !important;
+
+    width: var(--reynard-engine-button-size) !important;
+    min-width: var(--reynard-engine-button-size) !important;
+    max-width: var(--reynard-engine-button-size) !important;
+    height: var(--reynard-engine-button-size) !important;
+    min-height: var(--reynard-engine-button-size) !important;
+    max-height: var(--reynard-engine-button-size) !important;
+
+    margin: 0 2px !important;
+    padding: 0 !important;
+    border-radius: var(--reynard-radius) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: translateY(2px) !important;
+}
+
+#urlbar .search-one-offs .searchbar-engine-one-off-item > .button-box {
+    display: flex !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#urlbar .search-one-offs .searchbar-engine-one-off-item
+    :is(.button-icon, .toolbarbutton-icon) {
+    box-sizing: content-box !important;
+    flex: 0 0 auto !important;
+    width: var(--reynard-engine-icon-size) !important;
+    height: var(--reynard-engine-icon-size) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: var(--reynard-engine-icon-size) !important;
+    max-height: var(--reynard-engine-icon-size) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-self: center !important;
+    object-fit: contain !important;
+    transform: none !important;
+}
+
+/* Compact search-mode label inside the address bar. */
+#urlbar #urlbar-search-mode-indicator {
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    height: 18px !important;
+    margin-block: 0 !important;
+    margin-inline: -2px 3px !important;   /* flush with the field's left edge */
+    padding: 0 !important;
+    border-radius: 3px !important;
+    align-self: center !important;
+    align-items: center !important;
+}
+
+#urlbar #urlbar-search-mode-indicator-title {
+    margin: 0 !important;
+    padding-block: 0 !important;
+    padding-inline: 2px 3px !important;
+    font-size: 12px !important;
+    line-height: 18px !important;
+}
+
+#urlbar #urlbar-search-mode-indicator-close {
+    box-sizing: border-box !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-radius: 3px !important;
+    align-self: center !important;
+}
+
+/* Patch for 158+: remove the "Search with" row. */
+#urlbar-results .urlbarView-row:first-child {
+    display: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) tab-group > .tabbrowser-tab::after {
+    left: calc(var(--reynard-sidebar-shift) + var(--reynard-group-line-x) + 0px) !important;
+}
+
+/* there are two new tab buttons, hide the second superfluous one */
+#vertical-tabs-newtab-button { display: none !important; }
+
+/* ── 9. Stable layout across collapsed / expanded ──────────── */
+
+:root {
+    --reynard-sep-thickness: 2px;
+    --reynard-sep-margin: 3px;      /* space above and below the line */
+    --reynard-group-label-x: 7px;   /* blob's distance from the rail's left edge */
+}
+
+/* Same sidebar spacing tokens in BOTH states (collapsed already used these) */
+:is(#sidebar-main, html|sidebar-main) {
+    --space-xsmall: 2px;
+    --space-small: 2px;
+    --space-medium: 4px;
+    --space-large: 4px;
+}
+
+/* Pinned-tab separator / splitter: same box and same look in both states.
+   Only whichever one Firefox is showing gets styled. */
+:is(
+    [id*="pinned-tabs"][id*="separator"],
+    [id*="pinned-tabs"][id*="splitter"]
+) {
+    box-sizing: border-box !important;
+    height: var(--reynard-sep-thickness) !important;
+    min-height: var(--reynard-sep-thickness) !important;
+    max-height: var(--reynard-sep-thickness) !important;
+    margin-block: var(--reynard-sep-margin) !important;
+    padding: 0 !important;
+    border: 0 !important;
+    appearance: none !important;
+    opacity: 1 !important;
+    border-radius: 1px !important;
+    background: color-mix(in srgb, currentColor 55%, transparent) !important;
+}
+
+:is(
+    [id*="pinned-tabs"][id*="separator"],
+    [id*="pinned-tabs"][id*="splitter"]
+)::before,
+:is(
+    [id*="pinned-tabs"][id*="separator"],
+    [id*="pinned-tabs"][id*="splitter"]
+)::after {
+    display: none !important;
+}
+
+/* Pinned container: no extra padding or border below it in either state */
+[id*="pinned-tabs-container"]:not([id*="separator"]):not([id*="splitter"]) {
+    margin-block-end: 0 !important;
+    padding-block-end: 0 !important;
+    border-block-end: 0 !important;
+}
+
+/* Group label: fixed row, blob pinned to the favicon column in both states */
+:root {
+    --reynard-group-blob-size: 20px;   /* the blob's width, as it renders now */
+}
+
+#tabbrowser-tabs[orient="vertical"] .tab-group-label-container {
+    position: relative !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: calc(var(--reynard-tab-height) + 2 * var(--reynard-tab-gap)) !important;
+    min-height: calc(var(--reynard-tab-height) + 2 * var(--reynard-tab-gap)) !important;
+    max-height: calc(var(--reynard-tab-height) + 2 * var(--reynard-tab-gap)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tab-group-label {
+    position: absolute !important;
+    top: 50% !important;
+    inset-inline-start: calc(
+        var(--reynard-pill-offset) + var(--reynard-sidebar-shift)
+        + var(--reynard-icon-inset) + var(--reynard-tab-icon-size) / 2
+        - var(--reynard-group-blob-size) / 2
+    ) !important;
+    inset-inline-end: auto !important;
+    margin: 0 !important;
+    padding-block: 0 !important;
+    translate: 0 -50% !important;
+    transform: none !important;
+    line-height: 20px !important;
+}
+
+/* ── 10. Tweaks: collapsed group letter, separator, group line tips ── */
+
+:root {
+    --reynard-group-letter-shift: 0px;   /* collapsed letter: positive moves it left */
+    --reynard-sep-thickness: 1.85px;     /* was 2px (about 7% thinner) */
+    --reynard-sep-margin: 3.075px;       /* keeps total spacing identical to before */
+}
+
+/* Collapsed: first letter centred in the blob (and so on the favicon column) */
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-group-label {
+    box-sizing: border-box !important;
+    width: var(--reynard-group-blob-size) !important;
+    min-width: var(--reynard-group-blob-size) !important;
+    max-width: var(--reynard-group-blob-size) !important;
+    padding-inline: 0 calc(2 * var(--reynard-group-letter-shift)) !important;
+    text-align: center !important;
+    text-indent: 0 !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+}
+
+/* Pinned-tab separator: white, slightly thinner */
+:is(
+    [id*="pinned-tabs"][id*="separator"],
+    [id*="pinned-tabs"][id*="splitter"]
+) {
+    background: #fff !important;
+    opacity: 1 !important;
+}
+
+/* Group indicator line: rounded tips only at the top and bottom of each group,
+   so the line stays unbroken between tabs. */
+#tabbrowser-tabs[orient="vertical"] tab-group > .tab-group-label-container + .tabbrowser-tab::after {
+    border-start-start-radius: 1px !important;
+    border-start-end-radius: 1px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab:last-child::after {
+    border-end-start-radius: 1px !important;
+    border-end-end-radius: 1px !important;
+}
+
+/* A group with only one tab gets both ends rounded */
+#tabbrowser-tabs[orient="vertical"] tab-group > .tab-group-label-container + .tabbrowser-tab:last-child::after {
+    border-radius: 1px !important;
+}
+
+/* ── 11. Expanded group label shift, thinner separator ─────── */
+
+:root {
+    --reynard-sep-thickness: 1px;      /* was 1.85px */
+    --reynard-sep-margin: 3.25px;        /* keeps the total spacing identical */
+    --reynard-group-label-expanded-shift: 0px;   /* extra nudge: positive = further left */
+}
+
+/* Expanded: the group label's left edge lines up with the tab pills' left edge.
+   This moves it about 2.5px left of where it sits now. */
+#tabbrowser-tabs[orient="vertical"][expanded] .tab-group-label {
+    inset-inline-start: calc(
+        var(--reynard-pill-offset) + var(--reynard-sidebar-shift)
+        - var(--reynard-group-label-expanded-shift)
+    ) !important;
+}
+
+/* ── 12. Group label: left edge always lines up with the group indicator line ── */
+
+:root {
+    --reynard-group-label-left: calc(var(--reynard-sidebar-shift) + var(--reynard-group-line-x));
+    --reynard-group-collapsed-width: 24px;   /* collapsed blob width; centres the letter on the favicons */
+}
+
+/* Both states: same left edge as the indicator line */
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-group-label,
+#tabbrowser-tabs[orient="vertical"][expanded] .tab-group-label {
+    inset-inline-start: var(--reynard-group-label-left) !important;
+}
+
+/* Collapsed: blob starts at the line, and is wide enough that the
+   centred first letter sits on the favicon column */
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-group-label {
+    box-sizing: border-box !important;
+    width: var(--reynard-group-collapsed-width) !important;
+    min-width: var(--reynard-group-collapsed-width) !important;
+    max-width: var(--reynard-group-collapsed-width) !important;
+    padding-inline: 0 !important;
+    text-align: center !important;
+}
+
+/* ── 13. Group indicator line: end exactly at the first and last tab pills ── */
+
+:root {
+    --reynard-group-line-trim: 0px;   /* extra shortening at each end; positive = shorter */
+}
+
+/* Top of the line: starts at the top edge of the first tab's pill
+   (this replaces the old upward connection to the label) */
+#tabbrowser-tabs[orient="vertical"] tab-group > .tab-group-label-container + .tabbrowser-tab::after {
+    top: calc(var(--reynard-tab-gap) + var(--reynard-group-line-trim)) !important;
+}
+
+/* Bottom of the line: ends at the bottom edge of the last tab's pill */
+#tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab:last-child::after {
+    bottom: calc(var(--reynard-tab-gap) + var(--reynard-group-line-trim)) !important;
+}
