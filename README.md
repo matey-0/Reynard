@@ -1,5 +1,5 @@
 # Reynard 
-<img width="2880" height="1856" alt="image" src="https://github.com/user-attachments/assets/1349d0e1-66f0-4933-aed2-1d31f2039cb9" />  
+<img width="2388" height="1806" alt="image" src="https://github.com/user-attachments/assets/3d66ef00-58ce-4227-b248-656c0ddc9e86" />
 
 > **Note:** Reynard is my personal LibreWolf configuration, shared publicly in case it's useful to others. Consider this a beta/work-in-progress, configurations, preference, settings are tested on my hardware & operating system, but may need adjustments for yours.
 
