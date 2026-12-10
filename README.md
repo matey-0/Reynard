@@ -43,7 +43,7 @@ Reynard transforms LibreWolf into a faster, more comfortable browser without maj
 - https://arkenfox.github.io/TZP/tzp.html  
 
 ## **Simple Browsing Example**
-![browsing](https://github.com/user-attachments/assets/da45183c-1ba3-4be0-bb32-44c83844f18d)  
+<img width="2934" height="1996" alt="out" src="https://github.com/user-attachments/assets/bc20169e-5459-44c2-aab1-c8e0de1893cd" />  
 
 ## Related Projects:
 - [Personal-Filterlists](https://github.com/matey-0/Personal-Filterlists) - My custom uBlock Origin filter lists  
