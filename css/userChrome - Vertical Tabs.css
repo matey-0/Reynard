@@ -57,9 +57,14 @@
 
 /* ── 2. Hidden elements ────────────────────────────────────── */
 
+
+#tracking-protection-icon-container,
+#identity-box.localResource,
+#trust-icon-container,
+#picture-in-picture-button,
+#picture-in-picture-button-icon.urlbar-icon,
 .urlbarView-body-outer,
 .urlbarView-favicon,
-#tracking-protection-icon-container,
 #urlbar-engine-one-off-item-engine--1,
 .menuitem-iconic.searchmode-switcher-addEngine,
 #searchbar-engine-one-off-item-engine--1,
@@ -68,20 +73,25 @@
 .urlbar-go-button,
 .search-setting-button,
 .tab-icon-overlay[pinned],
-#identity-box.localResource,
 #pageAction-urlbar-_testpilot-containers,
-#trust-icon-container,
-#picture-in-picture-button,
-#picture-in-picture-button-icon.urlbar-icon,
 #vertical-tabs-newtab-button.toolbarbutton-1,
 toolbarbutton#vertical-tabs-newtab-button {
     display: none !important
 }
 
 #vertical-tabs-newtab-button.toolbarbutton-1,
-toolbarbutton#vertical-tabs-newtab-button,
-#main-button {
+toolbarbutton#vertical-tabs-newtab-button {
     visibility: collapse;
+}
+
+/* Sidebar "more tools" (») button only */
+.more-tools-button {
+    display: none !important;
+}
+
+/* Nothing in the bottom corner of the sidebar */
+.buttons-wrapper {
+    display: none !important;
 }
 
 /* Keep the identity box in the DOM for popup compatibility. */
