@@ -326,19 +326,13 @@ toolbarbutton#vertical-tabs-newtab-button {
 
 /* Keep dragged vertical tabs from collapsing horizontally. */
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([dragging], [dragged], [moving]) {
-    width: auto !important;
-    min-width: var(--reynard-rail-item) !important;
 }
 
 
 /* Tab groups (vertical). */
 
 #tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab {
-    position: relative !important;
     overflow: visible !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
     margin-inline: 0 !important;
     padding-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift)) !important;
     padding-inline-end: var(--reynard-pill-offset) !important;
@@ -419,9 +413,6 @@ toolbarbutton#vertical-tabs-newtab-button {
 }
 
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[pinned] {
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
     margin-inline: 0 !important;
     padding-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift)) !important;
     padding-inline-end: var(--reynard-pill-offset) !important;
@@ -534,9 +525,6 @@ toolbarbutton#vertical-tabs-newtab-button {
 
 /* Unpinned tab rows: one left-aligned geometry for collapsed AND expanded. */
 #tabbrowser-tabs[orient="vertical"] :not(tab-group) > .tabbrowser-tab:not([pinned]) {
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
     margin-inline: 0 !important;
     padding-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift)) !important;
     padding-inline-end: var(--reynard-pill-offset) !important;
@@ -1120,4 +1108,72 @@ html|sidebar-main {
 /* Bottom of the line: ends at the bottom edge of the last tab's pill */
 #tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab:last-child::after {
     bottom: calc(var(--reynard-tab-gap) + var(--reynard-group-line-trim)) !important;
+}
+
+/* ── 14. Fixes: centring, audio badge, separator, dot, dragging ── */
+
+:root {
+    --reynard-collapsed-nudge: 1.5px;  /* collapsed rail: positive = further right */
+    --reynard-sep-inset: 1px;          /* separator is this much shorter than the pills, per side */
+}
+
+/* Pinned separator: same edges as the tab pills. */
+#tabbrowser-tabs[orient="vertical"] #vertical-pinned-tabs-splitter {
+    width: auto !important;
+    align-self: stretch !important;
+    margin-inline-start: calc(var(--reynard-pill-offset) + var(--reynard-sidebar-shift) + var(--reynard-sep-inset)) !important;
+    margin-inline-end: calc(var(--reynard-pill-offset) + var(--reynard-sep-inset)) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) #vertical-pinned-tabs-splitter {
+    width: calc(var(--reynard-tab-height) - 2 * var(--reynard-sep-inset)) !important;
+    align-self: flex-start !important;
+    justify-self: start !important;
+    margin-inline-end: 0 !important;
+}
+
+/* Sound: a small badge on the favicon's bottom-right corner. */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab .tab-icon-overlay {
+    position: absolute !important;
+    inset: auto !important;
+    inset-block-end: -3px !important;
+    inset-inline-end: -4px !important;
+    box-sizing: border-box !important;
+    width: 10px !important;
+    height: 10px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 1px !important;
+    box-shadow: none !important;
+}
+
+/* Notification dot: on the favicon's top-right corner. */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab > .tab-stack > .tab-content:is([titlechanged], [attention]) {
+    background-image: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab > .tab-stack > .tab-content:is([titlechanged], [attention]):not([selected]) .tab-icon-stack::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    inset-inline-end: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--tab-attention-dot-color);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Sizing for resting tabs only. Firefox gives the dragged tab ([dragtarget])
+   an inline width and position: absolute, which must not be overridden. */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([dragtarget]) {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] tab-group > .tabbrowser-tab:not([dragtarget]) {
+    position: relative !important;
 }
