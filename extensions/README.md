@@ -1,10 +1,10 @@
 # Reynard Extensions
 
-My curated list of LibreWolf/Firefox extensions. Minimal, focused on privacy and usability.
+My curated list of LibreWolf/Firefox extensions; minimal, focused on privacy and usability.
 
 ## Philosophy
 
-**Less is more.** Every extension is a potential attack surface and performance hit. I only run extensions that provide clear value AND can't be replaced by native browser features, configs, operating system features, or custom userscripts.   
+Every extension is a potential attack surface and performance hit. I only run extensions that provide clear value AND can't be replaced by native browser features, configs, operating system features, or custom userscripts.   
 
 ## Extensions I Use
 
